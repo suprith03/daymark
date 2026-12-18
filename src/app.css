@@ -143,3 +143,13 @@ blockquote{margin-top:9px;font-weight:415;line-height:1.58;color:#4c4e52;font-si
 .examples>.card>.flex{flex-wrap:wrap}
 .examples .table-row{padding:0}
 .examples .sample-card{gap:4px;padding:var(--s4)}
+.print-only,.mobile-view{display:none}
+.mobile-nav .mobile-view{display:flex;margin-bottom:var(--s2);justify-content:flex-start}
+.mobile-view svg:last-child,.updates svg:last-child{margin-left:auto}
+.updates{padding:var(--s5)}
+.updates h2{font-size:18px;margin-bottom:var(--s1)}
+.updates button{width:100%;display:grid;padding:var(--s4) var(--s1);gap:var(--s2);border-bottom:1px solid var(--border)}
+.updates button:last-child{border:0;padding-bottom:var(--s1)}
+.updates button:hover{background:var(--panel)}
+.updates svg:last-child{color:var(--muted)}
+.updates .meta{line-height:1.6}

@@ -14,12 +14,14 @@ import './responsive.css'
 
 function Sidebar(){
   const {areas,workspace,open,go}=useWorkspace()
-  const route=currentPath().split('/')[0]
+  const route=currentPath()
+  const active=route.startsWith('clients/')&&!workspace.pins.includes(route.split('/')[1])?'clients':route
   const nav=(path:string,label:string,icon:React.ReactNode)=>
-    <a key={path} href={'#/'+path} aria-current={(currentPath()===path||route===path)?'page':undefined} onClick={e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();go(path)}}}>{icon}{label}</a>
+    <a key={path} href={'#/'+path} aria-current={active===path?'page':undefined} onClick={e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();go(path)}}}>{icon}{label}</a>
   return <div className="side-content">
     <a href="#/home" className="brand" onClick={()=>open(null)}><img width="33" height="30" alt="" src="/daymark.svg"/>Daymark</a>
     <button className="search-launch" onClick={()=>open({kind:'search'})}><Search size={17}/>Search <kbd><Command size={12}/> K</kbd></button>
+    <Button variant="ghost" className="mobile-view" onClick={()=>open({kind:'view'})}><Eye size={16}/>{workspace.view} view<ChevronDown size={14}/></Button>
     <nav aria-label="Workspace">
       {nav('home','Home',<House size={18}/>)}
       <div className="section-label">Workspace</div>
@@ -118,6 +120,7 @@ function App(){
   },[toast])
   useEffect(()=>{
     function shortcut(e:KeyboardEvent){
+      if(document.querySelector('dialog[open]'))return
       if(e.key.toLowerCase()==='k'&&(e.ctrlKey||e.metaKey)){
         e.preventDefault()
         if(!dialog)open({kind:'search'})

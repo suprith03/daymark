@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {ArrowRight,CalendarDays,Check,ChevronRight,Clock3,Copy,FileText,Pin,PinOff,Video} from 'lucide-react'
+import {ArrowRight,CalendarDays,Check,ChevronRight,Clock3,Copy,FileText,Pin,PinOff,Printer,Video} from 'lucide-react'
 import {clients,getClient} from './data'
 import {type Area,type Client,type View,compareDue,dateLabel,statusLabel,timeLabel} from './model'
 import {Alert,AreaIcon,Avatar,Button,Card,IconButton,Input,Logo,TableRow,Empty} from './ui'
@@ -80,13 +80,30 @@ function Directory(){
   </Card>
 }
 
+const sectionNames={Projects:'Project updates',Finance:'Account balances',Hiring:'Staffing plans',Sales:'Opportunities'}
+function ClientUpdates({area}:{area:Exclude<Area,'Clients'>}){
+  const {go}=useWorkspace()
+  return <Card className="updates">
+    <h2>{sectionNames[area]}</h2>
+    {clients.map(c=><button key={c.id} onClick={()=>go('clients/'+c.id)}>
+      <span className="flex"><Logo id={c.id} size={22}/><strong>{c.name}</strong><ChevronRight size={15}/></span>
+      <span className="meta">{c.context[area]}</span>
+    </button>)}
+  </Card>
+}
+
 export function AreaPage({area}:{area:Area}){
   const {items}=useWorkspace()
   const subset=items.filter(i=>i.area===area)
   return <div className="frame page stack">
     <div className="page-title flex"><AreaIcon area={area} tile/><h1>{area}</h1></div>
-    {area==='Clients'&&<Directory/>}
-    <WorkList items={subset} title={area==='Clients'?'Client follow-ups':'Work items'} area={area}/>
+    {area==='Clients'?<>
+      <Directory/>
+      <WorkList items={subset} title="Client follow-ups" area={area}/>
+    </>:<div className="columns">
+      <WorkList items={subset} title="Work items" area={area}/>
+      <ClientUpdates area={area}/>
+    </div>}
   </div>
 }
 
@@ -115,7 +132,9 @@ export function ClientPage({client}:{client:Client}){
       <div className="flex"><Logo id={id} size={46}/><h1>{name}</h1>
         <IconButton label={pinned?'Unpin client':'Pin client'} onClick={()=>togglePin(id)}>{pinned?<PinOff size={17}/>:<Pin size={17}/>}</IconButton>
       </div>
-      <Button onClick={copyBrief}><Copy size={15}/>Copy brief</Button>
+      <div className="flex brief-tools"><IconButton label="Print brief" onClick={()=>window.print()}><Printer size={17}/></IconButton>
+        <Button onClick={copyBrief}><Copy size={15}/>Copy brief</Button>
+      </div>
     </div>
     <Card className="brief-intro">
       <div className="last-message">
@@ -128,7 +147,7 @@ export function ClientPage({client}:{client:Client}){
           <p>{meeting.agenda}</p></>:<><h3>Before the call</h3><p>Check the latest message and confirm who owns each next step.</p></>}
       </div>
     </Card>
-    {manualCopy&&<div className="stack"><label className="field">Select and copy your brief<textarea readOnly value={manualCopy} onFocus={e=>e.target.select()}/></label><Button onClick={()=>setManualCopy('')}>Close preview</Button></div>}
+    {manualCopy&&<div className="stack manual-copy"><label className="field">Select and copy your brief<textarea readOnly value={manualCopy} onFocus={e=>e.target.select()}/></label><Button onClick={()=>setManualCopy('')}>Close preview</Button></div>}
     <div className="columns">
       <WorkList client={id} title="Next steps" items={related}/>
       <div className="stack rail">
@@ -141,6 +160,12 @@ export function ClientPage({client}:{client:Client}){
         </Card>
       </div>
     </div>
+    <section className="print-only">
+      <h2>Open next steps</h2>
+      {active.map(i=><div key={i.id}><strong>{i.title}</strong> · {i.area} · {statusLabel(i)} · {dateLabel(i.date)}, {timeLabel(i.time)}</div>)}
+      {!active.length&&<p>No open work</p>}
+      {note&&<><h2>Call notes</h2><p>{note}</p></>}
+    </section>
     <Card className="context">
       <h2>Client overview</h2>
       {areas.map(a=><div key={a} className="context-line"><strong className="flex"><AreaIcon area={a} tile/>{a}</strong><p>{client.context[a]}</p></div>)}
@@ -161,7 +186,7 @@ export function Settings(){
   return <div className="frame page stack settings">
     <h1>Settings</h1>
     <Card className="stack"><h2>Workspace view</h2><Views/><p className="muted">Your view changes navigation, search, work items, meetings and client briefs. Call notes are separate for each view.</p></Card>
-    <Card className="stack"><h2>Shortcuts</h2><div className="between">Search workspace<kbd>⌘ K / Ctrl K / /</kbd></div><div className="between">New item<kbd>N</kbd></div><div className="between">Close a dialog<kbd>Esc</kbd></div></Card>
+    <Card className="stack"><h2>Shortcuts</h2><div className="between">Search workspace<span className="flex"><kbd>⌘ K</kbd><kbd>Ctrl K</kbd><kbd>/</kbd></span></div><div className="between">New item<kbd>N</kbd></div><div className="between">Close a dialog<kbd>Esc</kbd></div></Card>
     <Card className="stack"><h2>Sample workspace</h2>
       <Alert>It’s {dateLabel(workspace.today,true)} at 9:50 AM in this demo. The sample clock stays fixed so you can revisit the same morning.</Alert>
       <p className="muted">Changes are stored in this browser. Resetting restores the examples and sets the sample date to today.</p>

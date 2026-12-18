@@ -110,15 +110,18 @@
   .system .meta{font-size:11px}
   h2,.rail h2{font-size:17px}
 }
+@media(max-width:500px){
+  .welcome{--height:clamp(80px,23vw,110px);background-size:auto var(--height);background-position:right -14vw bottom}
+  .welcome .frame{min-height:var(--height)}
+  .welcome::before{background:linear-gradient(to right,white 15%,#fffffff2 40%,#ffffffad 54%,transparent 69%)}
+}
 @media(max-width:425px){
   .work-list .tabs{gap:12px;padding-inline:14px;justify-content:space-between}
   .tabs button{font-size:11.5px;gap:4px}
-  .welcome{background-size:auto 95px}
-  .welcome .frame{min-height:95px}
-  .welcome::before{background:linear-gradient(to right,#fff 2%,#fffc 33%,#fff1 68%,transparent)}
+
   .new-item span{display:none}
   .new-item{padding:7px;min-width:33px}
-  .client-title .btn svg{display:none}
+  .client-title .btn svg,.brief-tools .icon-btn{display:none}
 }
 @media(max-width:365px){
   .shell{--gutter:10px}
@@ -130,4 +133,19 @@
   .welcome h1{font-size:20px}
   .agenda .soon{font-size:11px}
   .message-time{font-size:11px}
+}
+@media print {
+  @page{margin:16mm}
+  body:has(.client-page){font-size:10pt;color:black}
+  .shell:has(.client-page){--gutter:0px;--side:0px;--gap:12pt}
+  .shell:has(.client-page) :is(.side,.bar,button,.columns,textarea,.soon,.manual-copy),.toast{display:none}
+  .client-page .print-only{display:grid;gap:5pt;overflow-wrap:anywhere}
+  .print-only p{white-space:pre-wrap}
+  .client-page{padding:0}
+  .client-page h2{font-size:13pt;padding:5pt 0}
+  .client-page .card{box-shadow:none;border:0}
+  .client-page .last-message,.client-page .agenda{padding:5pt}
+  .client-page .context-line{display:flex;padding:6pt 0;break-inside:avoid}
+  .client-page .brief-intro{grid-template-columns:1.6fr 1fr}
+  .client-page .logo{color:black}
 }
