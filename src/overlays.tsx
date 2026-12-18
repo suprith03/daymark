@@ -67,7 +67,11 @@ function SearchPanel() {
               e.preventDefault()
               select((active + (e.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length)
             }
-            if (e.key === 'Enter') options[active].action()
+            if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+              // Opening a new dialog moves focus to its close button during this key event.
+              e.preventDefault()
+              options[active].action()
+            }
           }}
         />
       </div>
